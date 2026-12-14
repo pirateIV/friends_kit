@@ -9,9 +9,7 @@ import { useDeletePostMutation } from "@/features/auth/reducers/posts/postsApi";
 import Avatar from "../common/Avatar";
 
 const PostHeader = ({ post }) => {
-  const [deletePost, { isLoading: isDeleting }] = useDeletePostMutation(
-    post.id,
-  );
+  const [deletePost] = useDeletePostMutation();
   const user = useUserData();
 
   // State for dropdown visibility
@@ -47,7 +45,6 @@ const PostHeader = ({ post }) => {
 
   const deletePostById = async (id) => {
     if (confirm("Do you want to delete this post")) {
-      console.log("post deleted", id);
       await deletePost(id);
     }
   };

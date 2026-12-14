@@ -2,19 +2,18 @@ import PropTypes from "prop-types";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useSelector } from "react-redux";
-import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
+import useUserData from "@/hooks/useUserData";
+import banner from "@/assets/images/default-profile-banner.png";
 import Avatar from "./common/Avatar";
 
 const ProfileHeader = ({ triggerModal }) => {
-  const { user } = useSelector(selectCurrentUser);
+  const user = useUserData();
   return (
     <header className="relative">
       <section
         className="mt-3 banner profile-cover h-[327px] w-full bg-cover group"
         style={{
-          // backgroundImage: `url(${banner})`,
-          backgroundImage: `url("https://source.unsplash.com/random?wallpapers")`,
+          backgroundImage: `url(${banner})`,
           backgroundSize: "cover",
         }}
       >

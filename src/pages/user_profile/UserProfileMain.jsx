@@ -30,11 +30,9 @@ const UserProfileMain = ({ children }) => {
   const dispatch = useDispatch();
 
   const { userId } = useParams();
-  console.log(userId);
-
   useEffect(() => {
-    dispatch(getUserProfileInfo(userId));
-  }, [userId]);
+    if (userId) dispatch(getUserProfileInfo(userId));
+  }, [dispatch, userId]);
 
   const dialogTrigger = useRef();
   const dialogClose = useRef();
@@ -49,7 +47,7 @@ const UserProfileMain = ({ children }) => {
     dialogClose.current.click();
   };
 
-  const isProfile = useCustomLocation("@me");
+  const isProfile = !userId;
 
   return (
     <>
@@ -68,60 +66,37 @@ const UserProfileMain = ({ children }) => {
         </div>
         <div className="mt-4">
           <div className="max-w-[1140px] mx-auto border-t border-gray-400 dark:border-gray-700">
-            <Tabs aria-label="Tabs with icons" style="underline">
-              <Tabs.Item active title="Posts">
-                <PostsTab />
-              </Tabs.Item>
-              <Tabs.Item title="About">
-                <AboutTab />
-              </Tabs.Item>
-              <Tabs.Item title="Friends">
-                This is{" "}
-                <span className="font-medium text-gray-800 dark:text-white">
-                  Settings tab's associated content
-                </span>
-                . Clicking another tab will toggle the visibility of this one
-                for the next. The tab JavaScript swaps classes to control the
-                content visibility and styling.
-              </Tabs.Item>
-              <Tabs.Item title="Photos">
-                This is{" "}
-                <span className="font-medium text-gray-800 dark:text-white">
-                  Contacts tab's associated content
-                </span>
-                . Clicking another tab will toggle the visibility of this one
-                for the next. The tab JavaScript swaps classes to control the
-                content visibility and styling.
-              </Tabs.Item>
-              {isProfile && (
-                <Tabs.Item title="Notifications">
-                  <NotifiicationsTab />
+            {children || (
+              <Tabs aria-label="Tabs with icons" style="underline">
+                <Tabs.Item active title="Posts">
+                  <PostsTab />
                 </Tabs.Item>
-              )}
-              {isProfile && (
-                <Tabs.Item title="Settings">
-                  This is{" "}
-                  <span className="font-medium text-gray-800 dark:text-white">
-                    Contacts tab's associated content
-                  </span>
-                  . Clicking another tab will toggle the visibility of this one
-                  for the next. The tab JavaScript swaps classes to control the
-                  content visibility and styling.
+                <Tabs.Item title="About">
+                  <AboutTab />
                 </Tabs.Item>
-              )}
-              <Tabs.Item disabled title="Disabled">
-                Disabled content
-              </Tabs.Item>
-            </Tabs>
+                <Tabs.Item title="Friends">
+                  <p className="p-4 text-sm text-gray-500">Coming soon.</p>
+                </Tabs.Item>
+                <Tabs.Item title="Photos">
+                  <p className="p-4 text-sm text-gray-500">Coming soon.</p>
+                </Tabs.Item>
+                {isProfile && (
+                  <Tabs.Item title="Notifications">
+                    <NotifiicationsTab />
+                  </Tabs.Item>
+                )}
+                {isProfile && (
+                  <Tabs.Item title="Settings">
+                    <p className="p-4 text-sm text-gray-500">Coming soon.</p>
+                  </Tabs.Item>
+                )}
+              </Tabs>
+            )}
           </div>
         </div>
       </div>
     </>
   );
-};
-
-const UserDetails = () => {
-  return <h1>User Details</h1>;
 };
 
 UserProfileMain.propTypes = {

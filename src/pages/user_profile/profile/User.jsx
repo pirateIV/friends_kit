@@ -1,11 +1,8 @@
 import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
-import { selectCurrentUserProfile } from "@/features/auth/reducers/user/userProfileSlice";
-import useCustomLocation from "@/hooks/useCustomLocation";
 import useUserData from "@/hooks/useUserData";
 import { Avatar } from "flowbite-react";
-import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export const UserPhotos = () => {
   return (
@@ -33,25 +30,25 @@ export const UserFriends = () => {
       <div>
         <div className="header flex items-center justify-between">
           <h4 className="font-semibold dark:text-gray-300">Friends</h4>
-          <a
-            href=""
+          <Link
+            to="/@me/friends"
             className="text-sm text-indigo-600 font-medium dark:text-sky-500"
           >
             See all friends
-          </a>
+          </Link>
         </div>
         <p className="friends-count text-sm">
-          {userData?.friends.length} friends
+          {userData?.friends?.length || 0} friends
         </p>
       </div>
       <div className="mt-4 flex gap-4 flex-wrap">
-        {userData?.friends.slice(0, 6).map((friend) => (
+        {userData?.friends?.slice(0, 6).map((friend) => (
           <div key={friend.id} className="friend-item col-span-1">
             <Link
               to={user.id === friend.id ? "/@me" : `/user/${friend.id}`}
               className="flex flex-col items-center text-center"
             >
-              <Avatar size="lg" />
+              <Avatar size="lg" rounded img={friend.avatar || undefined} />
               <small className="friend-name dark:text-gray-300">
                 {friend.id === user.id
                   ? "You"
@@ -80,7 +77,7 @@ export const UserSettings = () => {
         </button>
         <Link
           className="hover:bg-blue-400/90 dark:hover:bg-blue-800/90"
-          to="settings"
+          to="/@me/settings?tab=general"
           type="button"
         >
           Go to settings

@@ -8,7 +8,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCreatePostMutation } from "@/features/auth/reducers/posts/postsApi";
-import useUserData from "@/hooks/useUserData";
 import React, { useState } from "react";
 import { Textarea } from "../ui/textarea";
 import { useToast } from "@/hooks/use-toast";
@@ -19,7 +18,6 @@ import { Label } from "../ui/label";
 const CreatePostModal = ({ openModal, setOpenModal }) => {
   const [post, setPost] = useState("");
   const [previewSrc, setPreviewSrc] = useState("");
-  const user = useUserData();
   const [createPost, { isLoading, isError }] = useCreatePostMutation();
   const { toast } = useToast();
 
@@ -34,7 +32,6 @@ const CreatePostModal = ({ openModal, setOpenModal }) => {
     try {
       const formData = new FormData();
       formData.append("content", post);
-      formData.append("user", user.id);
 
       const files = document.getElementById("image_upload").files;
 
@@ -42,17 +39,11 @@ const CreatePostModal = ({ openModal, setOpenModal }) => {
         formData.append("images", files[i]);
       }
 
-      // Debugging: Log the FormData contents
-      for (let pair of formData.entries()) {
-        console.log(`${pair[0]}: ${pair[1]}`);
-      }
-
-      const createdPost = await createPost(formData).unwrap();
+      await createPost(formData).unwrap();
       toast({
         title: "Post Created",
         description: "Your post has been successfully created.",
       });
-      console.log(createdPost);
       setPost(""); // Reset the post field after successful creation
       onCloseModal();
     } catch (error) {

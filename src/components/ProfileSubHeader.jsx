@@ -11,10 +11,10 @@ const ProfileSubHeader = () => {
       <header className="profile-sub-header mt-5 px-5 text-center flex items-center justify-between">
         <div className="friends w-1/3 text-start leading-none">
           <h2 className="font-bold text-[1.65rem] font-montserrat text-[#393a4f] dark:text-gray-200">
-            {user?.friends.length}
+            {user?.friends?.length}
           </h2>
           <small className="uppercase text-xs text-gray-500 font-medium">
-            {user?.friends.length === 1 ? "Friend" : "Friends"}
+            {user?.friends?.length === 1 ? "Friend" : "Friends"}
           </small>
         </div>
         <div className="user-name w-1/3 text-center leading-none">

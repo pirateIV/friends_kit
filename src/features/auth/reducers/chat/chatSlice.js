@@ -1,81 +1,40 @@
-import { socket } from "@/socket";
 import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
+  myId: null,
+  chatRoomUsers: [],
+  selectedUser: null,
+  showUserInfo: false,
+  messages: [],
+  sidebarOpen: true,
+};
 
 const chatSlice = createSlice({
   name: "chatRoom",
-  initialState: {
-    chatRoomUsers: [],
-    selectedChatRoom: null,
-    selectedChatMessage: null,
-    selectedUser: null,
-    showUserInfo: false,
-    userMessages: [],
-    conversations: {},
-    sidebarOpen: true,
-  },
+  initialState,
   reducers: {
-    setChatRoomUsers: (state, action) => {
-      const roomUsers = action.payload;
-      state.chatRoomUsers = roomUsers;
-      console.log(state.chatRoomUsers);
+    resetChat: () => initialState,
+    setMyId: (state, { payload }) => {
+      state.myId = payload;
     },
-    setUserConnection: (state, action) => {
-      const user = action.payload;
-
-      if (user.id === state.selectedUser?.id) {
-        state.selectedUser = { ...state.selectedUser, online: user.online };
-      }
-
-      state.chatRoomUsers = state.chatRoomUsers.map((u) => {
-        if (u.id === user.userID) {
-          return { ...u, online: user.online };
-        } else {
-          return u;
-        }
-      });
+    setChatRoomUsers: (state, { payload }) => {
+      state.chatRoomUsers = payload;
     },
-    setUserConversations: (state, action) => {
-      if (Array.isArray(action.payload)) {
-        state.userMessages = action.payload.filter(
-          (message) => message.status !== "deleted",
-        );
-      } else if (
-        typeof action.payload === "object" &&
-        action.payload !== null
-      ) {
-        if (!state.userMessages.some((msg) => msg.id === action.payload.id)) {
-          state.userMessages = [...state.userMessages, action.payload];
-        }
-      } else {
-        console.error("Payload must be an array or an object");
+    setUserConnection: (state, { payload }) => {
+      if (payload.id === state.selectedUser?.id) {
+        state.selectedUser.online = payload.online;
       }
-
-      state.chatRoomUsers
-        .filter((user) => user.id !== socket.auth.userID)
-        .forEach((user) => {
-          const messagesPerUser = state.userMessages.filter((message) => {
-            const { sender, receiver } = message;
-            return user.id === sender || user.id === receiver;
-          });
-
-          const privateMessages = state.userMessages.filter((message) => {
-            const { sender, receiver } = message;
-            return sender === receiver;
-          });
-
-          state.conversations[user.id] = messagesPerUser;
-          state.conversations[socket.auth.userID] = privateMessages;
-        });
+      const user = state.chatRoomUsers.find((u) => u.id === payload.id);
+      if (user) user.online = payload.online;
     },
-    setUpdatedMessage: (state, action) => {
-      const { id, user, actionType } = action.payload;
-
-      if (actionType === "delete") {
-        const message = state.conversations[user].find(
-          (message) => message.id === id,
-        );
-        console.log(message);
-      }
+    setMessages: (state, { payload }) => {
+      state.messages = payload;
+    },
+    // Adds a new message, or replaces one that was edited or deleted.
+    upsertMessage: (state, { payload }) => {
+      const index = state.messages.findIndex((m) => m.id === payload.id);
+      if (index === -1) state.messages.push(payload);
+      else state.messages[index] = payload;
     },
     setSelectedUser: (state, action) => {
       state.selectedUser = action.payload;
@@ -90,14 +49,25 @@ const chatSlice = createSlice({
 });
 
 export const {
+  resetChat,
+  setMyId,
   setChatRoomUsers,
   setUserConnection,
+  setMessages,
+  upsertMessage,
   setSelectedUser,
   setShowUserInfo,
   setSidebarOpen,
-  setConversations,
-  setUpdatedMessage,
-  setUserConversations,
 } = chatSlice.actions;
+
+/** Messages between me and one other person (or notes to myself). */
+export const selectConversation = (userId) => (state) => {
+  const { messages, myId } = state.chatRoom;
+  return messages.filter(
+    (m) =>
+      (m.sender === myId && m.receiver === userId) ||
+      (m.sender === userId && m.receiver === myId),
+  );
+};
 
 export default chatSlice.reducer;

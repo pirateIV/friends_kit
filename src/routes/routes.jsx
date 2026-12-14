@@ -10,6 +10,7 @@ import AuthorizeAccount from "../components/signup/steps/AuthorizeAccount";
 
 import Chat from "@/pages/Chat/Chat";
 import Jobs from "@/pages/About/routes/Jobs";
+import Settings from "@/pages/settings/Settings";
 import NotFoundPage from "@/pages/404/NotFound";
 import AboutUser from "@/pages/About/AboutUser";
 import Friends from "@/pages/ProfileFriends/Friends";
@@ -32,6 +33,10 @@ const router = createBrowserRouter([
       {
         path: "/@me",
         element: <UserProfileMain />,
+      },
+      {
+        path: "/@me/settings",
+        element: <Settings />,
       },
       {
         path: "/@me/friends",

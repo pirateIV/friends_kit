@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
-import useCustomLocation from "@/hooks/useCustomLocation";
+import { useState } from "react";
 import CreatePostModal from "./modals/CreatePostModal";
 import { btn2Class, btn2Class2, btnClass, btnClass2, btnClass3 } from ".";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
+  getCurrentUser,
   selectCurrentToken,
   selectCurrentUser,
 } from "@/features/auth/reducers/login/loginSlice";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { getUserProfileInfo } from "@/features/auth/reducers/user/userProfileSlice";
 import axios from "axios";
 import { baseURL } from "@/api/client";
 
@@ -16,22 +17,19 @@ const ProfileMenu = () => {
   const { user } = useSelector(selectCurrentUser);
   const [openModal, setOpenModal] = useState(false);
   const token = useSelector(selectCurrentToken);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  const isProfile = useCustomLocation("@me");
-  const isFriend = user?.friends.find((u) => (u.id === userId ? u : null));
+  const isProfile = !userId || userId === user.id;
+  const isFriend = user.friends.some((u) => u.id === userId);
 
-  const sendFriendRequest = async () => {
-    console.log("sending friend request to", userId);
-    const response = await axios.post(`${baseURL}/friends/${userId}`, null, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  const addFriend = async () => {
+    await axios.post(`${baseURL}/friends/${userId}`, null, {
+      headers: { Authorization: `Bearer ${token}` },
     });
-    const data = await response.data;
-    console.log(data);
+    await dispatch(getCurrentUser());
+    dispatch(getUserProfileInfo(userId));
   };
-  // useEffect(() => {
-  // }, []);
 
   const getButtonConfig = () => {
     if (isProfile) {
@@ -43,14 +41,14 @@ const ProfileMenu = () => {
     } else if (isFriend) {
       return {
         className: btnClass3,
-        content: "Block",
-        onClick: () => {},
+        content: "Friends ✓",
+        disabled: true,
       };
     } else {
       return {
         className: btnClass2,
-        content: "Send Friend Request",
-        onClick: () => sendFriendRequest(),
+        content: "Add Friend",
+        onClick: addFriend,
       };
     }
   };
@@ -62,7 +60,18 @@ const ProfileMenu = () => {
       <div className="profile-menu flex items-center justify-end mt-3 px-5">
         <div className="flex items-center gap-3 *:min-w-28 *:text-sm *:p-2.5 *:rounded-md *:font-medium">
           <button {...buttonConfig}>{buttonConfig.content}</button>
-          <button className={isProfile ? btn2Class : btn2Class2}>
+          <button
+            className={isProfile ? btn2Class : btn2Class2}
+            onClick={() =>
+              navigate(
+                isProfile
+                  ? "/@me/settings?tab=general"
+                  : `/@me/chat?selected=${userId}`,
+              )
+            }
+            // Only friends can message each other.
+            disabled={!isProfile && !isFriend}
+          >
             {isProfile && (
               <img
                 className="x1b0d499 xep6ejk"

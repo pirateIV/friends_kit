@@ -1,17 +1,15 @@
-import { useSelector } from "react-redux";
+import { Formik } from "formik";
 import SettingsLayout from "./SettingsLayout";
 import SettingsInput from "@/components/ui/SettingsInput";
 import LockIcon from "@/shared/components/icons/LockIcon";
 import PhoneIcon from "@/shared/components/icons/PhoneIcon";
-import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
 
 const SecuritySettings = () => {
-  const user = useSelector(selectCurrentUser);
-
   let inputList = [
     // { id: 1, label: 'CURRENT PASSWORD', span: 'col-span-4', value: user.password },
     {
       id: 2,
+      name: "newPassword",
       label: "NEW PASSWORD",
       span: "col-span-2",
       value: "",
@@ -19,6 +17,7 @@ const SecuritySettings = () => {
     },
     {
       id: 3,
+      name: "repeatPassword",
       label: "REPEAT PASSWORD",
       span: "col-span-2",
       value: "",
@@ -26,6 +25,7 @@ const SecuritySettings = () => {
     },
     {
       id: 4,
+      name: "phone",
       label: "PHONE NUMBER",
       span: "col-span-2",
       value: "",
@@ -35,11 +35,12 @@ const SecuritySettings = () => {
 
   return (
     <SettingsLayout tab="2" id="security-settings" title="Security">
-      <div>
+      <Formik initialValues={{}} onSubmit={() => {}}>
         <div className="grid grid-cols-4 gap-x-4">
           {inputList.slice(0, 2).map((input) => (
             <SettingsInput
               key={input.id}
+              name={input.name}
               span={input.span}
               label={input.label}
               value={input.value}
@@ -53,6 +54,7 @@ const SecuritySettings = () => {
           {inputList.slice(2, 3).map((input) => (
             <SettingsInput
               key={input.id}
+              name={input.name}
               span={input.span}
               label={input.label}
               value={input.value}
@@ -66,7 +68,7 @@ const SecuritySettings = () => {
             <button className="bg-gray-100 hover:bg-gray-200">Advanced</button>
           </div>
         </div>
-      </div>
+      </Formik>
     </SettingsLayout>
   );
 };

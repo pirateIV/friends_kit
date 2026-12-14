@@ -22,8 +22,11 @@ export const getCurrentUser = createAsyncThunk(
       });
       return response.data;
     } catch (error) {
-      console.log(error);
-      return thunkApi.rejectWithValue(error.response.data);
+      // error.response is missing when the server cannot be reached.
+      return thunkApi.rejectWithValue({
+        status: error.response?.status,
+        message: error.response?.data?.message || error.message,
+      });
     }
   },
 );
@@ -58,8 +61,13 @@ const authReducer = createSlice({
         state.isAuthenticated = true;
       })
       .addCase(getCurrentUser.rejected, (state, { payload }) => {
-        console.error(payload);
         state.error = payload;
+        state.isAuthenticated = false;
+        state.user = null;
+        if (payload?.status === 401) {
+          state.token = null;
+          localStorage.removeItem("token");
+        }
       });
   },
 });

@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { selectCurrentToken } from "../login/loginSlice";
-import { createPost } from "@/services";
 import { baseURL } from "@/api/client";
 
 export const postsApi = createApi({
@@ -12,6 +11,7 @@ export const postsApi = createApi({
       if (token) {
         headers.set("Authorization", `Bearer ${token}`);
       }
+      return headers;
     },
   }),
   tagTypes: ["Posts", "Comments"],
@@ -32,10 +32,6 @@ export const postsApi = createApi({
         url: `posts/create`,
         method: "POST",
         body: content,
-        prepareHeaders: (headers) => {
-          headers.set("Content-Type", "multipart/form-data");
-          return headers;
-        },
       }),
       invalidatesTags: ["Posts"],
     }),
@@ -44,9 +40,7 @@ export const postsApi = createApi({
         url: `posts/${postId}/delete`,
         method: "DELETE",
       }),
-      invalidateTags: (result, error, { postId }) => [
-        ({ type: "Posts" }, { type: "Comments", id: postId }),
-      ],
+      invalidatesTags: ["Posts"],
     }),
     addPostComment: builder.mutation({
       query: ({ postId, comment }) => ({
@@ -54,13 +48,13 @@ export const postsApi = createApi({
         method: "POST",
         body: { comment },
       }),
-      invalidateTags: (result, error, { postId }) => [
+      invalidatesTags: (result, error, { postId }) => [
         { type: "Comments", id: postId },
       ],
     }),
     getPostComments: builder.query({
       query: (postId) => `comments/${postId}`,
-      providesTags: (result, error, { postId }) => [
+      providesTags: (result, error, postId) => [
         { type: "Comments", id: postId },
       ],
     }),

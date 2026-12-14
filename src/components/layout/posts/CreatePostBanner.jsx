@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useSelector } from "react-redux";
+import CreatePostModal from "@/components/modals/CreatePostModal";
 import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
 
 import photo from "@/assets/images/photo.png";
@@ -8,6 +10,7 @@ import Avatar from "@/components/common/Avatar";
 
 const CreatePostBannner = () => {
   const { user } = useSelector(selectCurrentUser);
+  const [openModal, setOpenModal] = useState(false);
 
   return (
     <div id="create-post" aria-label="Create a Post">
@@ -19,6 +22,7 @@ const CreatePostBannner = () => {
           </div>
           <button
             type="button"
+            onClick={() => setOpenModal(true)}
             className="flex-1 border-t text-[14px] text-start bg-gray-200 p-2.5 px-3.5 cursor-pointer rounded-full outline-none focus:bg-gray-300 dark:text-gray-500 dark:border-[#3a455b] dark:bg-[#283143]  dark:focus:bg-[#333d53]"
           >
             What's on your mind, {user.firstName}
@@ -46,6 +50,7 @@ const CreatePostBannner = () => {
           </div>
         </div>
       </div>
+      <CreatePostModal openModal={openModal} setOpenModal={setOpenModal} />
     </div>
   );
 };

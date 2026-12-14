@@ -1,34 +1,20 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import React, { useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
 
 import { groupMessagesByDate } from "@/helpers";
+import { selectConversation } from "@/features/auth/reducers/chat/chatSlice";
 import ChatBubble from "./components/ChatBubble";
 
 const ChatConversation = () => {
-  const dispatch = useDispatch();
-  const { conversations, selectedUser } = useSelector(
-    (state) => state.chatRoom,
-  );
-  const [selectedUserMessages, setSelectedUserMessages] = useState([]);
-  const [groupedMessages, setGroupedMessages] = useState({});
-
+  const selectedUser = useSelector((state) => state.chatRoom.selectedUser);
+  const messages = useSelector((state) => state.chatRoom.messages);
+  const conversation = useSelector(selectConversation(selectedUser?.id));
+  const groupedMessages = groupMessagesByDate(conversation);
   const bottomRef = useRef(null);
 
   useEffect(() => {
-    if (selectedUser) {
-      setSelectedUserMessages(conversations[selectedUser?.id] || []);
-    }
-  }, [selectedUser, conversations]);
-
-  useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [selectedUser, conversations]);
-
-  useEffect(() => {
-    if (selectedUserMessages) {
-      setGroupedMessages(groupMessagesByDate(selectedUserMessages));
-    }
-  }, [selectedUserMessages]);
+  }, [selectedUser, messages]);
 
   return (
     <div className="chat-conversation p-4 lg:p-6 h-[calc(100vh-115px)] overflow-y-auto">

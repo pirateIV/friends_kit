@@ -1,28 +1,18 @@
-import React, { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { socket } from "@/socket";
-import { useDispatch } from "react-redux";
-import { setUpdatedMessage } from "@/features/auth/reducers/chat/chatSlice";
 
-const ChatBubbleDropdown = ({ messageFromSelf, id }) => {
-  const dispatch = useDispatch();
+const ChatBubbleDropdown = ({ messageFromSelf, message, id }) => {
+  const text = message.join("\n");
 
-  useEffect(() => {
-    socket.on("edit:message", (editedMessage) => {
-      console.log(editedMessage);
-    });
-  }, []);
-
-  const handleEditMessage = (id) => {
-    socket.emit("edit:message", id);
+  const handleEditMessage = () => {
+    const edited = window.prompt("Edit message", text);
+    if (edited?.trim() && edited !== text) {
+      socket.emit("edit:message", { id, message: edited.split("\n") });
+    }
   };
 
-  const handleDeleteMessage = (id) => {
-    socket.emit("delete:message", id);
-    dispatch(
-      setUpdatedMessage({ id, user: socket.auth.userID, actionType: "delete" }),
-    );
-  };
+  const handleDeleteMessage = () => socket.emit("delete:message", id);
+  const handleCopyMessage = () => navigator.clipboard.writeText(text);
 
   return (
     <button
@@ -37,21 +27,21 @@ const ChatBubbleDropdown = ({ messageFromSelf, id }) => {
         <ul className="space-y-1 text-slate-900 dark:text-white text-xs font-medium">
           <li
             className="chat-bubble__dropdown-item"
-            onClick={() => handleEditMessage(id)}
+            onClick={handleEditMessage}
           >
             <i className="bx bxs-edit me-2 text-gray-600 dark:text-gray-300"></i>
             Edit
           </li>
           <li
             className="chat-bubble__dropdown-item"
-            onClick={() => handleDeleteMessage(id)}
+            onClick={handleDeleteMessage}
           >
             <i className="bx bxs-trash me-2 text-red-400 dark:text-red-500"></i>
             Delete
           </li>
           <li
             className="chat-bubble__dropdown-item"
-            onClick={() => console.log(`Copy message with id: ${id}`)}
+            onClick={handleCopyMessage}
           >
             <i className="bx bx-clipboard me-2 text-gray-600 dark:text-gray-300"></i>
             Copy Message

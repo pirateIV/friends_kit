@@ -42,11 +42,8 @@ const ChatInputSection = () => {
     // Get the current value of the Slate editor.
     const message = filterArray(getTypedMesages(editor.children));
 
-    socket.emit("private message", {
-      message,
-      sender: socket.auth.userID,
-      receiver: selectedUser?.id,
-    });
+    if (!message.length) return;
+    socket.emit("private message", { message, receiver: selectedUser?.id });
 
     // clear the editor after sending
     Transforms.delete(editor, {
@@ -93,9 +90,7 @@ const ChatInputSection = () => {
               onChange={getTypedMesages}
             >
               <Editable
-                value={[]}
                 onKeyDown={handleKeyDown}
-                onChange={(e) => setMessage(e)}
                 placeholder="Type your message..."
                 className="px-4 py-2 w-full text-sm text-gray-900 border bg-white outline-none max-h-32 overflow-y-auto [scrollbar-width:thin] rounded-md placeholder:text-gray-600 dark:text-gray-100 dark:placeholder:text-gray-400 dark:bg-[#343434] dark:border-transparent"
               />

@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const user = {
+// The signup form's draft. Passwords are kept in memory only.
+const emptyUser = {
   email: "",
   password: "",
   firstName: "",
@@ -10,12 +11,11 @@ const user = {
   accountType: "",
 };
 
-const userFromStorage = JSON.parse(localStorage.getItem("user")) || user;
+const save = ({ password, confirmPassword, ...rest }) =>
+  localStorage.setItem("user", JSON.stringify(rest));
 
 const initialState = {
-  status: "idle",
-  user: userFromStorage,
-  error: null,
+  user: { ...emptyUser, ...JSON.parse(localStorage.getItem("user")) },
 };
 
 const userSlice = createSlice({
@@ -24,31 +24,22 @@ const userSlice = createSlice({
   reducers: {
     setAcctType(state, action) {
       state.user.accountType = action.payload;
-      localStorage.setItem("user", JSON.stringify(state.user));
-      console.log(JSON.parse(JSON.stringify(state.user)));
+      save(state.user);
     },
     setUserInfo(state, action) {
-      const content = action.payload;
-      state.user = { ...state.user, ...content };
-      localStorage.setItem("user", JSON.stringify(state.user));
-      console.log(JSON.parse(JSON.stringify(state.user)));
+      Object.assign(state.user, action.payload);
+      save(state.user);
     },
     setUserPassword(state, action) {
-      const passwords = action.payload;
-      state.user = { ...state.user, ...passwords };
-      localStorage.setItem("user", JSON.stringify(state.user));
+      Object.assign(state.user, action.payload);
     },
     setProfileUpload(state, action) {
-      const profilePic = action.payload;
-      console.log(profilePic);
-
-      state.user = { ...state.user, profilePic };
-      localStorage.setItem("user", JSON.stringify(state.user));
-      console.log(JSON.parse(JSON.stringify(state.user)));
+      state.user.profilePic = action.payload;
+      save(state.user);
     },
     deleteUserFromStorage(state) {
       localStorage.removeItem("user");
-      state.user = null;
+      state.user = emptyUser;
     },
   },
 });
@@ -61,6 +52,5 @@ export const {
   deleteUserFromStorage,
 } = userSlice.actions;
 export const getUserInfo = (state) => state.user.user;
-// export const getUserPassword = (state) = state.users.
 
 export default userSlice.reducer;

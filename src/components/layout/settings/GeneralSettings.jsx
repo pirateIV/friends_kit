@@ -3,10 +3,8 @@ import { Form, Formik } from "formik";
 import { useSelector } from "react-redux";
 import InputGroup from "./InputGroup";
 import SettingsLayout from "./SettingsLayout";
-import {
-  getUserSettings,
-  selectCurrentUserSettings,
-} from "@/redux/reducers/settingsSlice";
+import { selectCurrentUserSettings } from "@/redux/reducers/settingsSlice";
+import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
 
 const settingsSchema = Yup.object().shape({
   // email: Yup.string().email('Invalid email').required('required!'),
@@ -22,11 +20,13 @@ const GeneralSettings = () => {
   };
 
   const settings = useSelector(selectCurrentUserSettings);
+  const { user } = useSelector(selectCurrentUser);
+  const { firstName, lastName, email } = user;
 
   return (
     <SettingsLayout tab="1" id="general-settings" title="General Settings">
       <Formik
-        initialValues={settings}
+        initialValues={{ ...settings, firstName, lastName, email }}
         validationSchema={settingsSchema}
         onSubmit={(values) => handleSubmit(values)}
       >

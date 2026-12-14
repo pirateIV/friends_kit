@@ -9,13 +9,13 @@ const UserSettings = () => {
     {
       icon: <SettingsIcon />,
       title: "Settings",
-      path: "/@me/settings",
+      path: "/@me/settings?tab=general",
       description: "Access widget settings",
     },
     {
       icon: <HelpIcon />,
       title: "Help",
-      path: "/@me/help",
+      path: "/@me/settings?tab=help",
       description: "Contact our support",
     },
     {
