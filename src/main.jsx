@@ -9,7 +9,6 @@ import { ThemeProvider } from "@material-tailwind/react";
 
 import "./index.css";
 import { setTheme } from "./redux/reducers/themeReducer.js";
-import { getAllUsers } from "./features/auth/reducers/users/usersSlice.js";
 
 if (localStorage.theme === "dark") {
   document.documentElement.classList.add("dark");
@@ -18,8 +17,6 @@ if (localStorage.theme === "dark") {
   document.documentElement.classList.remove("dark");
   store.dispatch(setTheme("light"));
 }
-
-console.log(store.getState());
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <Provider store={store}>

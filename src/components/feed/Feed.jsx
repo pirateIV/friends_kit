@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useDispatch } from "react-redux";
 import { Avatar, Textarea } from "flowbite-react";
 import { formatDistanceToNow } from "date-fns";
 
@@ -22,12 +21,13 @@ import PostsFallback from "./PostsFallback";
 
 const Feed = () => {
   const user = useUserData();
-  const dispatch = useDispatch();
   const [expandedPosts, setExpandedPosts] = useState({});
   const [commentsState, setCommentsState] = useState({});
   const commentBoxRef = useRef(null);
 
-  const { data: posts, error, isLoading } = useGetAllUserPostsQuery(user?.id);
+  const { data: posts, error } = useGetAllUserPostsQuery(user?.id, {
+    skip: !user,
+  });
 
   // Toggle comment box visibility
   const toggleCommentBox = (postId) => {
@@ -81,13 +81,13 @@ const Feed = () => {
           >
             <PostHeader post={post} />
             <PostContent post={post} error={error} />
-            <div>
+            {post.image && (
               <img
-                className="bg-cover h-96 w-full"
-                src="https://images.pexels.com/photos/28717994/pexels-photo-28717994/free-photo-of-aerial-view-of-lone-boat-on-amasra-s-blue-waters.jpeg?auto=compress&cs=tinysrgb&w=400&lazy=load"
+                className="object-cover max-h-96 w-full"
+                src={post.image}
                 alt=""
               />
-            </div>
+            )}
             {/* <PostActions /> */}
             {expandedPosts[post._id] && <PostComments postId={post._id} />}
             <PostsFooter>
@@ -104,7 +104,7 @@ const Feed = () => {
       )}
       {posts?.length === 0 && (
         <div className="text-center p-4 dark:text-gray-300">
-          <em>{user.firstName} has no posts yet...</em>
+          <em>{user?.firstName} has no posts yet...</em>
         </div>
       )}
     </div>

@@ -2,13 +2,14 @@ import axios from "axios";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { baseURL } from "@/api/client";
 
-const baseUrl = `${baseURL}`;
-
 // Define the async thunk with a userId parameter
 const getUserProfileInfo = createAsyncThunk(
   "/users/getUserProfileInfo",
   async (userId, thunkApi) => {
-    const res = await axios.get(`${baseUrl}/users/${userId}`);
+    const { token } = thunkApi.getState().auth;
+    const res = await axios.get(`${baseURL}/users/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     return res.data;
   },
 );
@@ -27,7 +28,6 @@ const userProfileSlice = createSlice({
         state.loading = "loading";
       })
       .addCase(getUserProfileInfo.fulfilled, (state, action) => {
-        console.log(action.payload);
         state.loading = "idle";
         state.data = action.payload;
       })

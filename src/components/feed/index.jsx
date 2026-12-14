@@ -23,33 +23,24 @@ export const PostActions = ({ children }) => {
   );
 };
 
-export const PostContent = ({ post, error, isLoading }) => {
-  if (error) {
-    return <div>Error loading posts...</div>;
-  }
-  if (isLoading) {
-    return <div>Loading , please wait</div>;
-  }
-
+export const PostContent = ({ post, error }) => {
   const [showAll, setShowAll] = useState(false);
+  if (error) return <div>Error loading posts...</div>;
 
-  const maxLength = 300;
-  const shouldTruncate = post?.content?.length > maxLength;
-
-  const toggleShowAll = () => setShowAll(!showAll);
+  const shouldTruncate = post.content.length > 300;
 
   return (
-    <div className="px-4 mb-4">
-      {shouldTruncate && !showAll ? (
-        <>
-          {post?.content?.slice(0, 300)}
-          <button
-            onClick={toggleShowAll}
-            className="text-indigo-500 hover:underline"
-          ></button>
-        </>
-      ) : (
-        post?.content
+    <div className="px-4 mb-4 whitespace-pre-line break-words">
+      {shouldTruncate && !showAll
+        ? `${post.content.slice(0, 300)}… `
+        : post.content}
+      {shouldTruncate && (
+        <button
+          onClick={() => setShowAll(!showAll)}
+          className="ms-1 text-indigo-500 hover:underline"
+        >
+          {showAll ? "Show less" : "Show more"}
+        </button>
       )}
     </div>
   );

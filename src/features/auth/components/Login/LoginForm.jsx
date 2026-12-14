@@ -1,8 +1,8 @@
 import * as Yup from "yup";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { submitBtnClass } from ".";
 import { Form, Formik } from "formik";
-import { redirect, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 // import { Button } from "@material-tailwind/react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -30,14 +30,19 @@ const LoginForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [login, { isLoading }] = useLoginMutation();
-  const { isAuthenticated, isError } = useSelector((state) => state.auth);
+  const { isAuthenticated } = useSelector((state) => state.auth);
 
-  console.log(isAuthenticated);
+  const [error, setError] = useState("");
 
   const submitForm = async (values) => {
-    const { token } = await login(values).unwrap();
-    dispatch(setCredentials(token));
-    dispatch(getCurrentUser());
+    setError("");
+    try {
+      const { token } = await login(values).unwrap();
+      dispatch(setCredentials(token));
+      await dispatch(getCurrentUser());
+    } catch (failure) {
+      setError(failure.data?.message || "Cannot reach the server");
+    }
   };
 
   useEffect(() => {
@@ -74,6 +79,11 @@ const LoginForm = () => {
           </div>
 
           <ForgotPassword />
+          {error && (
+            <p role="alert" className="text-sm text-red-500">
+              {error}
+            </p>
+          )}
 
           {/* <Button
             type="submit"

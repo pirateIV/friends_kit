@@ -4,9 +4,8 @@ import { Avatar } from "@material-tailwind/react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import ReactFancyBox from "react-fancybox";
-import "react-fancybox/lib/fancybox.css";
 
+import defaultAvatar from "@/assets/images/avatar-w.webp";
 import useDocumentTitle from "@/hooks/useDocumentTitle";
 import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
 import GeneralSettings from "@/components/layout/settings/GeneralSettings";
@@ -46,8 +45,7 @@ const Settings = () => {
     setActiveTab(tab);
   }, [tab, activeTab, location.pathname, navigate]);
 
-  const avatarSrc =
-    "https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1480&q=80";
+  const avatarSrc = user.avatar || defaultAvatar;
 
   return (
     <div className="settings">

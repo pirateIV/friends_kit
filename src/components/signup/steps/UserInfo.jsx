@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { stepProps } from ".";
 import FormButtons from "../Form/FormButtons";
-``;
 import FormContent from "../Form/FormContent";
 import useLoadingState from "@/hooks/useLoading";
 import SignupWrapper from "@/components/common/SignupWrapper";
@@ -50,15 +49,15 @@ const UserInfo = () => {
     if (await verifyEmail(values.email)) {
       navigate("/signup/upload-profile");
     } else {
-      setFieldError("email", "Email Verification Failed, user exists.");
+      setFieldError("email", "Email is taken, or the server is unreachable.");
     }
   };
 
   const verifyEmail = async (email) => {
     try {
-      const res = await axios.post(`${baseURL}/users/checkEmail`, { email });
+      await axios.post(`${baseURL}/users/checkEmail`, { email });
       return true;
-    } catch ({ response }) {
+    } catch {
       return false;
     }
   };

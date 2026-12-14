@@ -4,39 +4,28 @@ import { faMessage } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import avatar from "@/assets/images/avatar-w.webp";
 import { selectCurrentUser } from "@/features/auth/reducers/login/loginSlice";
-import { useEffect, useState } from "react";
 
 const FriendsList = () => {
   const searchQuery = useSelector((state) => state.query);
   const { user } = useSelector(selectCurrentUser);
 
-  const [friends, setFriends] = useState([]);
-
-  useEffect(() => {
-    const getUserFriends = async () => {
-      const promises = user.friends.forEach(async (id) => {
-        const res = await fetch(`/users/${id}`);
-        return await res.json();
-      });
-
-      const friendsData = await Promise.all(promises);
-      setFriends(friendsData);
-    };
-
-    getUserFriends();
-  }, []);
+  const friends = user.friends.filter((friend) =>
+    `${friend.firstName} ${friend.lastName}`
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase()),
+  );
 
   return (
     <div className="friends-grid">
-      {user.friends.length > 0 ? (
+      {friends.length > 0 ? (
         <div className="friend-item grid grid-cols-4 text-center mt-4">
-          {friends?.map((friend, i) => (
-            <div className="p-2" key={i}>
+          {friends.map((friend) => (
+            <div className="p-2" key={friend.id}>
               <div className="group flex flex-col items-center justify-center text-center p-[30px] bg-white border border-gray-300 rounded-md hover:shadow-lg dark:border-[#2f3b50] dark:bg-[#202836]">
-                <Link to="#">
+                <Link to={`/user/${friend.id}`}>
                   <div className="relative flex-center h-[90px] w-[90px]">
                     <img
-                      src={avatar}
+                      src={friend.avatar || avatar}
                       alt={friend.firstName}
                       className="relative rounded-full h-20 w-20 mx-auto z-20"
                     />
@@ -58,9 +47,7 @@ const FriendsList = () => {
                 <h3 className="font-montserrat mt-1.5 font-medium text-[.9rem] dark:text-gray-50">
                   {friend.firstName} {friend.lastName}
                 </h3>
-                <p className="text-sm text-gray-500">
-                  {friend.location || null}
-                </p>
+                <p className="text-sm text-gray-500">{friend.location?.city}</p>
               </div>
             </div>
           ))}
@@ -68,7 +55,9 @@ const FriendsList = () => {
       ) : (
         <div>
           <p className="mt-5 text-center">
-            Could not find result for &quot;{searchQuery}&quot;
+            {searchQuery
+              ? `No friends match "${searchQuery}"`
+              : "You have not added any friends yet."}
           </p>
         </div>
       )}

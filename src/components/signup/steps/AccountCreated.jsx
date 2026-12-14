@@ -14,7 +14,7 @@ const AccountCreated = () => {
   useEffect(() => {
     dispatch(setProgress(100));
   }, [dispatch]);
-  const next = () => navigate("/");
+  const next = () => navigate("/", { replace: true });
 
   return (
     <SignupWrapper {...stepProps.accountCreated}>

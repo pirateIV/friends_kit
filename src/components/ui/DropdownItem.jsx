@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { logout } from "@/features/auth/reducers/login/loginSlice";
+import { signOut } from "@/app/signOut";
 
 const DropdownItem = ({ title, path, children }) => {
   const itemClass =
@@ -11,7 +11,7 @@ const DropdownItem = ({ title, path, children }) => {
 
   const handleClick = () => {
     if (title?.includes("Log out")) {
-      dispatch(logout());
+      dispatch(signOut());
       navigate("/login");
     }
   };

@@ -1,23 +1,11 @@
 import { useDispatch } from "react-redux";
-import { setFilteredFriends } from "./userFilterSlice";
 import SearchIcon from "@/shared/components/icons/SearchIcon";
-import { friendsArray } from ".";
 import { setSearchQuery } from "./searchQuerySlice";
 
 const SearchInput = () => {
   const dispatch = useDispatch();
 
-  const handleSearch = (e) => {
-    let query = e.target.value.toLowerCase();
-    setSearchQuery(query);
-    dispatch(
-      setFilteredFriends(
-        friendsArray.filter((friend) =>
-          friend.name.toLowerCase().includes(query),
-        ),
-      ),
-    );
-  };
+  const handleSearch = (e) => dispatch(setSearchQuery(e.target.value));
 
   return (
     <div className="relative w-64 me-3" id="search-friends-input">

@@ -1,13 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import {
-  getCurrentUser,
-  selectCurrentUser,
-} from "@/features/auth/reducers/login/loginSlice";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { getCurrentUser } from "@/features/auth/reducers/login/loginSlice";
 import "@/assets/css/loader.css";
 import App from "@/App";
-import { Home, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 const ProtectedRoute = () => {
   const dispatch = useDispatch();
@@ -43,14 +40,20 @@ const ProtectedRoute = () => {
               </p>
 
               <div className="flex gap-4 justify-center mt-8">
-                <button className="flex items-center gap-1.5 px-6 py-3.5 bg-slate-900 text-white dark:bg-white text-sm dark:text-slate-800 font-semibold rounded-lg dark:hover:bg-slate-100 border border-slate-200 shadow-sm transition-colors ">
+                <Link
+                  to="/@me"
+                  className="flex items-center gap-1.5 px-6 py-3.5 bg-slate-900 text-white dark:bg-white text-sm dark:text-slate-800 font-semibold rounded-lg dark:hover:bg-slate-100 border border-slate-200 shadow-sm transition-colors"
+                >
                   <span>Home</span>
                   <span>&rarr;</span>
-                </button>
-                <button className="flex items-center gap-1.5 px-6 py-3.5 bg-indigo-600 text-sm text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors">
+                </Link>
+                <Link
+                  to="/@me/chat"
+                  className="flex items-center gap-1.5 px-6 py-3.5 bg-indigo-600 text-sm text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors"
+                >
                   <MessageCircle size="17" />
                   <span>Start Chatting</span>
-                </button>
+                </Link>
               </div>
             </div>
           </div>

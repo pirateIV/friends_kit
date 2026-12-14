@@ -1,13 +1,18 @@
 import { socket } from "@/socket";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import ChatRoomList from "./components/ChatRoomList";
 import SideMenu from "./components/SideMenu";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setChatRoomUsers,
+  setMessages,
+  setMyId,
+  setSelectedUser,
   setUserConnection,
-  setUserConversations,
+  upsertMessage,
 } from "@/features/auth/reducers/chat/chatSlice";
+import { selectCurrentToken } from "@/features/auth/reducers/login/loginSlice";
 import ChatInputSection from "./components/ChatInputSection";
 import UserProfileSidebar from "./components/UserProfileSidebar";
 import ChatTopHeader from "./components/ChatTopHeader";
@@ -17,50 +22,37 @@ import ChatConversation from "./ChatConversation";
 const Chat = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth.user);
-
-  const handleOnUsers = (user) => {
-    const roomUsers = [{ ...user, online: true }, ...user.friends].map(
-      (user) => ({
-        ...user,
-        self: socket.auth.userID === user.id,
-        online: user.online,
-      }),
-    );
-    dispatch(setChatRoomUsers(roomUsers));
-  };
+  const token = useSelector(selectCurrentToken);
+  const chatWith = useSearchParams()[0].get("selected");
 
   useEffect(() => {
-    socket.auth = { userID: user.id, username: user.firstName };
+    const roomUsers = [user, ...user.friends].map((person) => ({
+      ...person,
+      self: person.id === user.id,
+      online: person.id === user.id,
+    }));
+    dispatch(setMyId(user.id));
+    dispatch(setChatRoomUsers(roomUsers));
+    // Arriving from a profile's "Message" button opens that conversation.
+    const person = roomUsers.find((u) => u.id === chatWith);
+    if (person) dispatch(setSelectedUser(person));
+
+    // Listen first, then connect, so no early event is missed.
+    socket.on("user connected", (p) => dispatch(setUserConnection(p)));
+    socket.on("user disconnected", (p) => dispatch(setUserConnection(p)));
+    socket.on("previousMessages", (all) => dispatch(setMessages(all)));
+    socket.on("private message", (m) => dispatch(upsertMessage(m)));
+    socket.on("message updated", (m) => dispatch(upsertMessage(m)));
+    socket.auth = { token };
     socket.connect();
 
-    handleOnUsers(user);
-
-    socket.on("user connected", (user) => {
-      dispatch(setUserConnection(user));
-    });
-
-    socket.on("user disconnected", (user) => {
-      dispatch(setUserConnection(user));
-    });
-
-    socket.on("private message", (message) => {
-      dispatch(setUserConversations(message));
-    });
-
-    socket.on("previousMessages", (messages) => {
-      dispatch(setUserConversations(messages));
-    });
-
-    socket.on("connection message", (message) => {
-      console.log(message);
-    });
-
     return () => {
-      socket.off("user connected");
-      socket.off("user disconnected");
-      socket.off("private message");
+      socket.removeAllListeners();
+      socket.disconnect();
     };
-  }, []);
+    // Connect once per visit; chatWith only matters on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, token, user]);
 
   return (
     <div className="flex">
